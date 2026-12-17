@@ -22,8 +22,7 @@ export default defineAstroPaperConfig({
     showArchives: true,
     showBackButton: true,
     editPost: {
-      enabled: true,
-      url: "https://github.com/vicescllo/vicescllo.github.io/edit/main/",
+      enabled: false,
     },
     search: "pagefind",
     toc: true,
