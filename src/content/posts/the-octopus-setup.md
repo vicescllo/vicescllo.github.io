@@ -1,7 +1,7 @@
 ---
 title: "The Octopus: one AI agent with many arms (Claude Code, Codex and Antigravity)"
 description: My "octopus" setup. How I let Claude Code hand work to Google Antigravity (agy) through a skill, why Codex is my backup worker, and how to flip the setup so Antigravity is the boss and Claude does the work.
-pubDatetime: 2026-12-16T18:00:00Z
+pubDatetime: 2026-12-17T08:30:00Z
 ogImage: ../../assets/images/post_octopus/octopus-image.png
 tags:
   - ai

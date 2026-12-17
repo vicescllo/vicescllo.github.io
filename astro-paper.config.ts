@@ -30,6 +30,7 @@ export default defineAstroPaperConfig({
   },
   socials: [
     { name: "github",   url: "https://github.com/vicescllo" },
+    { name: "linkedin", url: "https://www.linkedin.com/in/victorescobar1999/" },
   ],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },
