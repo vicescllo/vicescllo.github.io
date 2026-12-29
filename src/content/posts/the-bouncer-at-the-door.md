@@ -1,7 +1,7 @@
 ---
 title: "The bouncer at the door: why our pipeline rejects Python code that works"
 description: Our python-quality job takes about half a minute and stops code that runs fine but is hard to read. What Ruff and complexipy check, why we need two complexity limits and not one, and how to add the same job to your repo.
-pubDatetime: 2026-12-29T08:30:00Z
+pubDatetime: 2026-06-23T08:30:00Z
 tags:
   - python
   - ci-cd
