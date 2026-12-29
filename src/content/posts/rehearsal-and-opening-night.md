@@ -40,11 +40,11 @@ The price is some duplication: two sets of secrets, two service accounts, two of
 
 At the end, your pipeline behaves like this:
 
-| What happened | Environment | What runs |
-| --- | --- | --- |
-| A merge request is opened or updated | none | Quality checks and tests only |
-| A commit lands on `main` (a merged MR) | dev (`my-app-dev`) | Checks, tests, then build and deploy what changed |
-| A tag `vX.Y.Z` is created on `main` | prod (`my-app-prod`) | Checks, tests, then a deploy button per service |
+| What happened                          | Environment          | What runs                                         |
+| -------------------------------------- | -------------------- | ------------------------------------------------- |
+| A merge request is opened or updated   | none                 | Quality checks and tests only                     |
+| A commit lands on `main` (a merged MR) | dev (`my-app-dev`)   | Checks, tests, then build and deploy what changed |
+| A tag `vX.Y.Z` is created on `main`    | prod (`my-app-prod`) | Checks, tests, then a deploy button per service   |
 
 There are nine steps. The first four happen once, in the GCP console and in GitLab. The rest are files in your repo.
 
@@ -74,14 +74,14 @@ The pipeline needs an identity in each project to build and deploy. Create a ser
 
 These roles are a good starting point:
 
-| Role | Why the pipeline needs it |
-| --- | --- |
-| `roles/cloudbuild.builds.editor` | Start a Docker build in Cloud Build |
-| `roles/artifactregistry.writer` | Push the built image |
-| `roles/run.developer` | Point a Cloud Run service at a new image |
-| `roles/aiplatform.user` | Create and update Agent Engine agents |
-| `roles/logging.logWriter` | Write the build logs |
-| `roles/iam.serviceAccountUser` | Run builds and services "as" a service account. Grant it on `ci-deployer` itself and on each service's runtime account, not on the whole project |
+| Role                             | Why the pipeline needs it                                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `roles/cloudbuild.builds.editor` | Start a Docker build in Cloud Build                                                                                                              |
+| `roles/artifactregistry.writer`  | Push the built image                                                                                                                             |
+| `roles/run.developer`            | Point a Cloud Run service at a new image                                                                                                         |
+| `roles/aiplatform.user`          | Create and update Agent Engine agents                                                                                                            |
+| `roles/logging.logWriter`        | Write the build logs                                                                                                                             |
+| `roles/iam.serviceAccountUser`   | Run builds and services "as" a service account. Grant it on `ci-deployer` itself and on each service's runtime account, not on the whole project |
 
 It also needs to upload source code to the bucket Cloud Build reads from (`<project>_cloudbuild`), so give it object create and read rights on that one bucket.
 
@@ -135,16 +135,16 @@ In our setup, the pipeline only **validates** Terraform. A person runs `terrafor
 
 Three things to configure in your GitLab project.
 
-**Environments.** In *Operate > Environments*, create `dev` and `prod`.
+**Environments.** In _Operate > Environments_, create `dev` and `prod`.
 
-**One variable, two values.** In *Settings > CI/CD > Variables*, add a variable called `GCP_SA_KEY` **twice**:
+**One variable, two values.** In _Settings > CI/CD > Variables_, add a variable called `GCP_SA_KEY` **twice**:
 
 - one with environment scope `dev`, holding the base64 dev key,
 - one with environment scope `prod`, holding the base64 prod key, and marked **Protected**.
 
 Mark both as **Masked and hidden**, so the key never shows in a job log. A job that runs in the `dev` environment only ever sees the dev key. A job in `prod` only sees the prod key.
 
-**Protected tags.** In *Settings > Repository > Protected tags*, protect the pattern `v*` and choose who is allowed to create them. A protected variable is only given to pipelines on protected branches and tags. So only the people allowed to create a version tag can start a pipeline that holds the prod key. A random branch cannot reach production, even by accident.
+**Protected tags.** In _Settings > Repository > Protected tags_, protect the pattern `v*` and choose who is allowed to create them. A protected variable is only given to pipelines on protected branches and tags. So only the people allowed to create a version tag can start a pipeline that holds the prod key. A random branch cannot reach production, even by accident.
 
 ## Step 5: let the trigger pick the environment
 
@@ -206,7 +206,7 @@ What we check, and what I would check in any new project:
 - **Terraform validation** for both `dev` and `prod`: `terraform fmt -check`, then `init -backend=false` and `validate`. A broken infra change is caught before anyone runs `apply`.
 - **Unit tests** for the agents, the services and the deploy scripts.
 
-In GitLab, turn on *Pipelines must succeed* in the merge request settings. Now a red check blocks the merge. This is the audition: you do not get on stage until you know your lines.
+In GitLab, turn on _Pipelines must succeed_ in the merge request settings. Now a red check blocks the merge. This is the audition: you do not get on stage until you know your lines.
 
 ## Step 7: merge to main is the rehearsal
 
@@ -382,7 +382,13 @@ The prod jobs are copies of the dev jobs with one difference in their rules:
 deploy-admin-prod:
   extends: .deploy-prod-base
   resource_group: deploy-prod-admin
-  variables: { SERVICE_NAME: admin, CLOUD_RUN_SERVICE: admin, APP_DIR: apps/admin, IMAGE_REPO: apps }
+  variables:
+    {
+      SERVICE_NAME: admin,
+      CLOUD_RUN_SERVICE: admin,
+      APP_DIR: apps/admin,
+      IMAGE_REPO: apps,
+    }
 ```
 
 `when: manual` turns each prod job into a **button**. In dev you want speed. In prod you want a person to say "go". The tag says **what** goes to production. The buttons say **when**, and **which parts**. If a release only changes the agents, press only the agents button, and everything else keeps running untouched.
@@ -414,7 +420,7 @@ Nothing is deployed from a laptop. The pipeline is the only road to production. 
 - A `ci-deployer` service account in each, with its key in a base64 variable.
 - Terraform with `dev/` and `prod/` folders, and `ignore_changes` on the Cloud Run image.
 - GitLab environments `dev` and `prod`, with `GCP_SA_KEY` scoped to each (prod one protected).
-- Protected tags `v*`, and *Pipelines must succeed* on merge requests.
+- Protected tags `v*`, and _Pipelines must succeed_ on merge requests.
 - A `workflow` block that sets `ENV` and `PROJECT_ID` from the trigger.
 - Checks that run on merge requests, `main` and tags.
 - Dev jobs that build only what changed, deploy on their own, and check the result.

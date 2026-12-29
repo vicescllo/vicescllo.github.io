@@ -43,19 +43,19 @@ This idea is not mine alone. Flavio Copes wrote a [detailed guide on calling `ag
 
 Here is the same idea in all three tools:
 
-| Tool | Read-only (just look and answer) | Allowed to edit files |
-| --- | --- | --- |
-| Antigravity | `agy -p "..." --mode plan` | `agy -p "..." --mode accept-edits` |
+| Tool        | Read-only (just look and answer)         | Allowed to edit files                           |
+| ----------- | ---------------------------------------- | ----------------------------------------------- |
+| Antigravity | `agy -p "..." --mode plan`               | `agy -p "..." --mode accept-edits`              |
 | Claude Code | `claude -p "..." --permission-mode plan` | `claude -p "..." --permission-mode acceptEdits` |
-| Codex | `codex exec "..." --sandbox read-only` | `codex exec "..." --sandbox workspace-write` |
+| Codex       | `codex exec "..." --sandbox read-only`   | `codex exec "..." --sandbox workspace-write`    |
 
 And how to continue the same conversation with a follow-up:
 
-| Tool | Follow up on the last run |
-| --- | --- |
-| Antigravity | `agy -p "..." --continue` (or `-r <conversation-id>`) |
+| Tool        | Follow up on the last run                                 |
+| ----------- | --------------------------------------------------------- |
+| Antigravity | `agy -p "..." --continue` (or `-r <conversation-id>`)     |
 | Claude Code | `claude -p "..." --continue` (or `--resume <session-id>`) |
-| Codex | `codex exec resume --last "..."` |
+| Codex       | `codex exec resume --last "..."`                          |
 
 All three can also print JSON (`--output-format json` for agy and Claude, `--json` for Codex), so the orchestrator can read the answer like data instead of guessing from text.
 
@@ -77,6 +77,7 @@ to it saves Claude tokens. The how-to is in the `agy-delegate` skill:
 load it before delegating.
 
 ## When to delegate
+
 - The user says "use agy" / "use antigravity" for a task.
 - While executing an approved plan: delegate the mechanical tasks
   (code from a clear spec, boilerplate, repetitive edits, tests from
@@ -85,6 +86,7 @@ load it before delegating.
   unclear design decisions, reviewing agy's diff.
 
 ## Don't delegate
+
 Destructive or outward-facing actions (git push, deploys, deleting
 data), secrets, and anything I asked Claude to do itself.
 ```
@@ -99,7 +101,7 @@ A skill is a Markdown file that Claude loads only when it needs it. Mine lives i
 
 **Keep token use low.** This was the biggest lesson. Each agy step re-sends the whole conversation so far, and every file it opens stays in that conversation. My early runs reached 150k–300k tokens per step and up to 2.5 million tokens for one task. The Gemini quota is a daily pool, and when it runs out, agy stops for about a day. So the skill tells Claude to:
 
-- Paste the exact code agy needs (with paths and line numbers) and name the only files it may open. Add: *"Do not explore the repo; read only these files."*
+- Paste the exact code agy needs (with paths and line numbers) and name the only files it may open. Add: _"Do not explore the repo; read only these files."_
 - Keep each task small: one clear change in 1–3 files, about 5 steps.
 - Use `--effort low` for simple edits like renames.
 - Not let agy run the whole test suite in a loop. Claude runs the tests afterwards.
@@ -154,14 +156,14 @@ This works well because reviews are read-only. There is no diff to merge, so the
 
 Nothing in this setup is special to Claude. The orchestrator just needs a shell and a set of instructions. So all of these work:
 
-| Orchestrator | Worker(s) | When I would use it |
-| --- | --- | --- |
-| Claude Code | Antigravity | My default. Claude plans and reviews, Gemini writes the code. |
-| Claude Code | Codex | Fallback when Antigravity is out of quota, or for a GPT second opinion. |
-| Antigravity | Claude Code | You live in Antigravity but want Claude to review a tricky diff. |
-| Antigravity | Codex | Same, with a GPT model as the reviewer. |
-| Codex | Antigravity | Flavio's guide covers this one with real runs. |
-| Codex | Claude Code | You live in Codex and want Claude's opinion before merging. |
+| Orchestrator | Worker(s)   | When I would use it                                                     |
+| ------------ | ----------- | ----------------------------------------------------------------------- |
+| Claude Code  | Antigravity | My default. Claude plans and reviews, Gemini writes the code.           |
+| Claude Code  | Codex       | Fallback when Antigravity is out of quota, or for a GPT second opinion. |
+| Antigravity  | Claude Code | You live in Antigravity but want Claude to review a tricky diff.        |
+| Antigravity  | Codex       | Same, with a GPT model as the reviewer.                                 |
+| Codex        | Antigravity | Flavio's guide covers this one with real runs.                          |
+| Codex        | Claude Code | You live in Codex and want Claude's opinion before merging.             |
 
 The recipe is the same every time:
 
